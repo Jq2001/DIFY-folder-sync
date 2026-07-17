@@ -1,0 +1,17 @@
+.env
+.e2e-*
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+**/__pycache__/
+coverage.xml
+data/
+htmlcov/
+source/
+testfile/
+work/
+*.db
+*.db-shm
+*.db-wal

@@ -1,0 +1,46 @@
+services:
+  folder-sync:
+    build:
+      context: .
+    image: dify-folder-sync:local
+    init: true
+    restart: unless-stopped
+    read_only: true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SOURCE_DIR: /source
+      DIFY_BASE_URL: ${DIFY_BASE_URL:-http://nginx/v1}
+      DIFY_DATASET_ID: ${DIFY_DATASET_ID:-}
+      DIFY_API_KEY: ${DIFY_API_KEY:-}
+      SCAN_INTERVAL_SECONDS: ${SCAN_INTERVAL_SECONDS:-300}
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-100}
+      ALLOWED_EXTENSIONS: ${ALLOWED_EXTENSIONS:-.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.png,.jpg,.jpeg,.tiff}
+      STABILITY_CHECK_SECONDS: ${STABILITY_CHECK_SECONDS:-5}
+      SYNC_WORKERS: ${SYNC_WORKERS:-2}
+      OCR_WORKERS: ${OCR_WORKERS:-1}
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-ch}
+      INDEX_POLL_SECONDS: ${INDEX_POLL_SECONDS:-5}
+      INDEX_TIMEOUT_SECONDS: ${INDEX_TIMEOUT_SECONDS:-1800}
+      SQLITE_PATH: /app/data/sync.db
+      TEMP_DIR: /app/work
+      VERIFY_TLS: ${VERIFY_TLS:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - type: bind
+        source: ${SOURCE_HOST_DIR:-./source}
+        target: /source
+        read_only: true
+      - type: bind
+        source: ${DATA_HOST_DIR:-./data}
+        target: /app/data
+      - type: bind
+        source: ${WORK_HOST_DIR:-./work}
+        target: /app/work
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 8G
